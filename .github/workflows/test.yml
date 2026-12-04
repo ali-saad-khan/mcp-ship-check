@@ -1,0 +1,18 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev,mcp]"
+      - run: pytest -q
+      - name: Dogfood - the checker checks itself (live)
+        run: mcp-ship-check . --command mcp-ship-check-mcp --json > report.json || true
+      - run: python -c "import json;r=json.load(open('report.json'));print(r['score'],r['grade']);assert r['counts']['fail']==0,r"
