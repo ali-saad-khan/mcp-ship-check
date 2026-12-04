@@ -4,6 +4,8 @@
 
 Most MCP servers listed in directories are abandoned or break on first run. This is the checklist that avoids that, as a CLI, an MCP server and a Claude Code skill. No dependencies for the CLI.
 
+[![mcp-ship-check MCP server](https://glama.ai/mcp/servers/ali-saad-khan/mcp-ship-check/badges/score.svg)](https://glama.ai/mcp/servers/ali-saad-khan/mcp-ship-check)
+
 <p align="center"><img src="https://raw.githubusercontent.com/ali-saad-khan/mcp-ship-check/main/docs/demo.gif" alt="mcp-ship-check finding three issues in versereel, then passing after the fix" width="720"></p>
 
 Real run on [versereel](https://github.com/ali-saad-khan/versereel): the checker found missing project URLs, classifiers and parameter descriptions; after the fix (v0.1.3) it goes from 95 to 98.
@@ -73,6 +75,8 @@ Tools: `check_repo` (static, read-only), `check_live` (runs the server command),
 Copy `skill/mcp-ship-check/` to `~/.claude/skills/mcp-ship-check/`. It runs the checker, applies fixes in the right order, and walks through PyPI, release, Glama and directory listings (`references/directories.md`).
 
 ## Why these checks
+Case study: [saadconsulting.tech/projects/mcp-ship-check-mcp-server](https://saadconsulting.tech/projects/mcp-ship-check-mcp-server).
+
 They come from shipping [versereel](https://github.com/ali-saad-khan/versereel): missing annotation hints, a Glama default build that could not start the server (extra not installed, entry point not on PATH), no release, and no test per tool each cost time. The checker dogfoods itself: CI runs it against its own MCP server.
 
 ## Limits
