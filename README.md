@@ -4,6 +4,10 @@
 
 Most MCP servers listed in directories are abandoned or break on first run. This is the checklist that avoids that, as a CLI, an MCP server and a Claude Code skill. No dependencies for the CLI.
 
+<p align="center"><img src="https://raw.githubusercontent.com/ali-saad-khan/mcp-ship-check/main/docs/demo.gif" alt="mcp-ship-check finding three issues in versereel, then passing after the fix" width="720"></p>
+
+Real run on [versereel](https://github.com/ali-saad-khan/versereel): the checker found missing project URLs, classifiers and parameter descriptions; after the fix (v0.1.3) it goes from 95 to 98.
+
 ```console
 $ pip install mcp-ship-check
 $ mcp-ship-check path/to/your-server --live
