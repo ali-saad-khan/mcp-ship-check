@@ -260,3 +260,15 @@ def test_every_tool_of_own_server_is_registered_and_callable(tmp_path):
     assert call("list_checks", {}) is not None
     assert call("check_repo", {"path": str(make_repo(tmp_path, GOOD_SERVER))}) is not None
     assert call("check_live", {"path": str(make_repo(tmp_path / "b", GOOD_SERVER)), "command": "definitely-not-a-command-xyz", "timeout": 2}) is not None
+
+
+def test_cli_min_score_gate(tmp_path, capsys):
+    repo = make_repo(tmp_path, GOOD_SERVER)
+    assert main([str(repo), "--min-score", "1"]) == 0
+    capsys.readouterr()
+    assert main([str(repo), "--min-score", "100"]) == 0            # the fixture repo scores a perfect 100
+    capsys.readouterr()
+    assert main([str(repo), "--min-score", "101"]) == 1            # a bar above the score fails even with no FAIL results
+    assert "below --min-score 101" in capsys.readouterr().err
+    bad = make_repo(tmp_path / "bad", BAD_SERVER, tests=False, license=False)
+    assert main([str(bad), "--min-score", "1"]) == 1               # FAILs still fail on their own

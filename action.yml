@@ -1,0 +1,73 @@
+name: "mcp-ship-check"
+description: "Pre-flight check for MCP servers on every pull request: tool annotations, tests, packaging, secrets, optional live stdio handshake. Posts one updating comment and fails below a score you choose."
+author: "Saad Ali Khan"
+branding:
+  icon: "check-circle"
+  color: "green"
+inputs:
+  path:
+    description: "Repository directory to check."
+    default: "."
+  command:
+    description: "Server launch command. Setting it enables LIVE checks, which EXECUTE the repository's code: use only on code you trust and never for pull requests from forks."
+    default: ""
+  min-score:
+    description: "Fail the job when the score is below this number (0 disables)."
+    default: "0"
+  strict:
+    description: "Also fail on warnings."
+    default: "false"
+  comment:
+    description: "Post or update one comment on pull requests."
+    default: "true"
+  version:
+    description: "mcp-ship-check version to install from PyPI."
+    default: "0.2.0"
+  python-version:
+    description: "Python version to run the checker with (3.11 or newer)."
+    default: "3.12"
+outputs:
+  score:
+    description: "Score from 0 to 100."
+    value: ${{ steps.run.outputs.score }}
+  grade:
+    description: "Grade A to D."
+    value: ${{ steps.run.outputs.grade }}
+  failures:
+    description: "Number of FAIL results."
+    value: ${{ steps.run.outputs.failures }}
+  warnings:
+    description: "Number of WARN results."
+    value: ${{ steps.run.outputs.warnings }}
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install mcp-ship-check
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+      run: python -m pip install --disable-pip-version-check "mcp-ship-check==${INPUT_VERSION}"
+    - name: Run mcp-ship-check
+      id: run
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_COMMAND: ${{ inputs.command }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_STRICT: ${{ inputs.strict }}
+      run: bash "${{ github.action_path }}/action/run.sh"
+    - name: Comment on the pull request
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPORT_DIR: ${{ runner.temp }}/mcp-ship-check
+      run: bash "${{ github.action_path }}/action/comment.sh"
+    - name: Apply the result
+      shell: bash
+      env:
+        EXIT_CODE: ${{ steps.run.outputs.exit_code }}
+      run: exit "${EXIT_CODE:-0}"

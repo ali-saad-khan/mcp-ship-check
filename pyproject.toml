@@ -1,6 +1,6 @@
 [project]
 name = "mcp-ship-check"
-version = "0.1.0"
+version = "0.2.0"
 description = "Pre-flight checker for MCP servers: annotations, tests, packaging, live stdio handshake, Glama build spec. CLI, MCP server and Claude Code skill."
 readme = "README.md"
 license = { text = "MIT" }

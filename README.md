@@ -59,6 +59,26 @@ mcp-ship-check . --markdown             # paste into a PR;  --json for CI;  --li
 - run: mcp-ship-check . --command my-server --strict
 ```
 
+## GitHub Action: a report on every pull request
+```yaml
+name: mcp-ship-check
+on: [pull_request]
+permissions:
+  contents: read
+  pull-requests: write      # only needed for the comment
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ali-saad-khan/mcp-ship-check@v0.2.0
+        with:
+          min-score: 90      # fail the check below this score (default 0 = only FAIL results fail)
+```
+It posts **one** comment and updates it on every push, writes the report to the job summary, and exposes `score`, `grade`, `failures` and `warnings` as outputs. Inputs: `path`, `command` (enables live checks), `min-score`, `strict`, `comment`, `version`, `python-version`.
+
+**Security.** The default is static mode, which never runs your code. Setting `command` starts your server and so **executes the repository's code**: only use it on code you trust, and not for pull requests from forks. For fork pull requests the token is read-only, so the comment is skipped (with a notice) while the summary and the pass/fail result still work. Action inputs reach the scripts as environment variables and are never interpolated into shell code; a test enforces that.
+
 ## Safety
 Static mode only reads files. **`--live` / `--command` start the server process**, so only use them on code you trust (ideally inside a container). The MCP server wrapper keeps these apart: `check_repo` is read-only; `check_live` is annotated as destructive because it runs a command.
 
