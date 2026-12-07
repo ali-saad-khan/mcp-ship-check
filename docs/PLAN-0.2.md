@@ -16,3 +16,4 @@ CLI `--min-score` unit tests; the action runs against this repo in CI (static, c
 ## Ship
 Release `v0.2.0`, PyPI 0.2.0, floating `v0` tag for the action, README section with the copy-paste workflow, case study update, then update the Glama build pin (build step pins the PyPI version).
 
+
